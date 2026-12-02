@@ -1,5 +1,9 @@
 
 import 'package:flutter/material.dart';
+import '../widgets/flight_ticket.dart';
+import 'tickets_screen.dart';
+import '../widgets/hotel_card.dart';
+
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -7,13 +11,51 @@ class HomeScreen extends StatelessWidget {
   static const Color olive = Color(0xFF526400);
   static const Color background = Color(0xFFF0EFF5);
 
+  static const List<Map<String, String>> flights = [
+    {
+      'destination': 'Tokyo',
+      'airportCode': 'NRT',
+    },
+    {
+      'destination': 'Singapore',
+      'airportCode': 'SIN',
+    },
+    {
+      'destination': 'Bangkok',
+      'airportCode': 'BKK',
+    },
+  ];
+  static const List<Map<String, dynamic>> hotelList = [
+    {
+      'name': 'The Kuala Lumpur Hotel',
+      'location': 'Kuala Lumpur, Malaysia',
+      'price': 250,
+      'rating': 4.8,
+      'image': 'assets/images/logo.png',
+    },
+    {
+      'name': 'Marina Bay Hotel',
+      'location': 'Singapore',
+      'price': 320,
+      'rating': 4.9,
+      'image': 'assets/images/logo.png',
+    },
+    {
+      'name': 'Tokyo Grand Hotel',
+      'location': 'Tokyo, Japan',
+      'price': 280,
+      'rating': 4.7,
+      'image': 'assets/images/logo.png',
+    },
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
       body: Stack(
         children: [
-          // Logo as a faded background watermark
+          // Faded background logo
           Positioned.fill(
             child: Opacity(
               opacity: 0.10,
@@ -114,8 +156,70 @@ class HomeScreen extends StatelessWidget {
 
                   const SizedBox(height: 30),
 
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Upcoming Flights',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const TicketsScreen(),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          'See All',
+                          style: TextStyle(
+                            color: Color(0xFF526400),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  // Horizontal ticket list
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: flights.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final flight = entry.value;
+
+                        final ticket = FlightTicket(
+                          destination: flight['destination']!,
+                          airportCode: flight['airportCode']!,
+                        );
+
+                        if (index == 0) {
+                          return Transform.rotate(
+                            angle: -0.05,
+                            child: ticket,
+                          );
+                        }
+
+                        return ticket;
+                      }).toList(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 30),
+
                   const Text(
+
                     'Popular Destinations',
+
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -124,7 +228,7 @@ class HomeScreen extends StatelessWidget {
 
                   const SizedBox(height: 15),
 
-                  // Destination cards
+                  // First row of destination cards
                   Row(
                     children: [
                       Expanded(
@@ -147,6 +251,7 @@ class HomeScreen extends StatelessWidget {
 
                   const SizedBox(height: 15),
 
+                  // Second row of destination cards
                   Row(
                     children: [
                       Expanded(
@@ -168,7 +273,38 @@ class HomeScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 25),
+// POPULAR HOTELS SECTION
 
+              const SizedBox(height: 30),
+
+              const Text(
+                'Popular Hotels',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: hotelList.map((hotel) {
+                    return HotelCard(
+                      name: hotel['name'],
+                      location: hotel['location'],
+                      price: hotel['price'],
+                      rating: hotel['rating'],
+                      image: hotel['image'],
+                    );
+                  }).toList(),
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+// YOUR EXISTING GREEN CONTAINER STARTS HERE
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
@@ -178,6 +314,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+
                       children: [
                         Text(
                           'Your next adventure awaits!',
@@ -252,3 +389,4 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+
